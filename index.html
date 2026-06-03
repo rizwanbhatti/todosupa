@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+
+ body {
+    background-color: #f4f7f6;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+div {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 400px;
+}
+
+h1 {
+    color: #333;
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+#taskinput {
+    width: 70%;
+    padding: 10px;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+#taskinput:focus {
+    border-color: #4facfe;
+}
+
+#addbtn {
+    padding: 10px 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.2s;
+}
+
+#addbtn:hover {
+    transform: scale(1.05);
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 2rem;
+}
+
+li {
+    background: #fff;
+    border-bottom: 1px solid #eee;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+}
+
+li:hover {
+    background: #f9f9f9;
+}
+
+li span {
+    color: #555;
+    font-size: 1.1rem;
+}
+
+.del-btn {
+    background-color: #ff4d4d;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: opacity 0.2s;
+}
+
+.del-btn:hover {
+    opacity: 0.8;
+}
+
+    </style>
+</head>
+<body>
+    
+    <div>
+        <h1>To Do App</h1>
+        <input type="text" name="" id="taskinput">
+        <button id="addbtn">Add Task</button>
+
+        <ul id="tasklist">
+
+        </ul>
+    </div>
+
+
+
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+    <script>
+
+const supabaseUrl = "https://wifypcqtcdmwakholtua.supabase.co"
+const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndpZnlwY3F0Y2Rtd2FraG9sdHVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODIxMTMsImV4cCI6MjA5NjA1ODExM30.WSZz9qXJP1IG9VkbzvOLC8GrIO0f8eWyOywctpmYFv8"
+const client = supabase.createClient(supabaseUrl , supabaseKey)
+
+
+
+    let addBtn = document.getElementById("addbtn");
+    let taskInput = document.getElementById("taskinput");
+    let taskList = document.getElementById("tasklist");
+
+
+
+addBtn.addEventListener('click', async()=>{
+
+console.log(taskInput.value);
+
+
+const { data, error } = await client
+  .from('Todo')
+  .insert({ todo_value: taskInput.value})
+  .select()
+
+  
+  
+  if(error){
+      console.error(error);
+      return
+    }
+    
+    console.log(data);
+    
+    getValue()
+})
+    
+    
+    
+async function getValue(){
+
+taskList.innerHTML =``
+
+
+const { data, error } = await client
+  .from('Todo')
+  .select()
+  .order('id', { ascending: false })
+
+if(error){
+
+    console.error(error);
+    return;
+}
+
+data.forEach(value =>{
+
+console.log(value.todo_value);
+
+taskList.innerHTML+=`<li>${value.todo_value} <button>Del</button></li>`
+
+
+})
+
+
+
+}
+
+
+
+
+window.onload = getValue()
+
+
+    </script>
+</body>
+</html>
